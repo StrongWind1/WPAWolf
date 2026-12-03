@@ -18,7 +18,7 @@
 
 ---
 
-WPAWolf reads pcap, pcapng, and gzip captures and writes every PSK-family EAPOL handshake and PMKID it finds (WPA1 and WPA2 PSK, PSK-SHA256, and FT-PSK) as hashcat mode 22000 lines. It is a ground-up Rust rewrite of hcxtools' `hcxpcapngtool` with the opposite default: hcxpcapngtool filters hard at extraction time, WPAWolf emits everything and leaves the filtering to you. It works offline on capture files you already have and never captures traffic, injects frames, or touches a radio.
+WPAWolf reads pcap, pcapng, and gzip captures and writes every PSK-family EAPOL handshake and PMKID it finds (WPA1 and WPA2 PSK, PSK-SHA256, and FT-PSK) as hashcat mode 22000 lines. It is a ground-up Rust rewrite of hcxtools' `hcxpcapngtool` with the opposite default: hcxpcapngtool filters hard at extraction time, WPAWolf emits everything and leaves the filtering to you. It works offline on capture files you already have.
 
 ## Example
 
@@ -43,14 +43,14 @@ The stats banner is truncated here; [STATS.md](STATS.md) documents every line of
 
 ## Features
 
-- **Pure safe Rust**: `#![forbid(unsafe_code)]` and five runtime crates (`flate2`, `crc32fast`, `clap`, `rayon`, `sysinfo`).
+- **Pure safe Rust**: `#![forbid(unsafe_code)]`.
 - **Wide defaults**: emits every valid handshake; you filter at the end.
 - **Cross-file pairing**: M1 in file A pairs with M2 in file B.
 - **20 PMKID extraction sites**: every spec-defined location wired and counted.
 - **Deep frame walking**: A-MSDU subframes, out-of-order MSDU fragment reassembly, and CRC-32 FCS validation with tiered recovery of corrupt link-layer headers.
 - **Garbage-pattern rejection**: nonces, MICs, and PMKIDs checked against five pattern classes.
 - **Parallel and fast**: 200 MB/s or more on NVMe; Phase 1 is I/O-bound, and Phase 4 pairs across CPU cores with rayon work-stealing and streaming per-group fan-out.
-- **Disk-backed fallback**: heavy stores spill to disk at 80% RAM, so corpus-scale runs finish instead of running out of memory.
+- **Disk-backed fallback**: heavy stores spill to disk at 80% RAM, so large runs finish instead of running out of memory.
 
 ## Installation
 
@@ -80,21 +80,14 @@ Requires a stable Rust toolchain (pinned in `rust-toolchain.toml`).
 # All crackable hashes in mode 22000 format
 wpawolf -o hashes.22000 *.pcap
 
-# Per-type split for triage
-wpawolf --wpa2-eapol wpa2.22000 --ft-eapol ft.22000 capture.pcapng.gz
-
 # Maximum extraction: all hash sinks plus all auxiliary outputs
-wpawolf -o all.22000 \
-        -E essids.txt -R probes.txt -W wordlist.txt \
-        -I identities.txt -U usernames.txt -D devices.txt \
-        --log run.log captures/*
+wpawolf -o all.22000 -E essids.txt -R probes.txt -W wordlist.txt -I identities.txt -U usernames.txt -D devices.txt --log run.log captures/*
 
 # hcxpcapngtool-shape output (can drop crackable hashes, see the filters below)
 wpawolf -o hashes.22000 --strict captures/
 
 # Custom tight filters: 3 s session window, RC drift 4, single-threaded
-wpawolf -o hashes.22000 --eapoltimeout 3 --rc-drift 4 \
-        --dedup-hash-combos --threads 1 capture.pcap
+wpawolf -o hashes.22000 --eapoltimeout 3 --rc-drift 4 --dedup-hash-combos --threads 1 capture.pcap
 
 # Crack the result
 hashcat -m 22000 hashes.22000 wordlist.txt
@@ -191,20 +184,15 @@ Both tools cover the same AKM scope (PSK and FT-PSK). They differ in default pol
 | Pairing strategy | stream-pairs as frames arrive | reads everything, then pairs |
 | State across input files | reset between files | carried across files |
 
-Collect-then-pair, the missing size gate, and first-class relay frames are critical invariants 2 to 4 in [ARCHITECTURE.md](ARCHITECTURE.md) §4.
-
 ## Development
 
-Conventional commit messages (`feat:`, `fix:`, `docs:`); run `make check` before every commit. Parity against the hcxtools oracle is required for any extraction change. 976 tests; `make check-all` is zero-warning under strict clippy.
-
-- [ARCHITECTURE.md](ARCHITECTURE.md): 5-phase pipeline, critical invariants, EAPOL pairing, PMKID extraction, FR-* contracts
 - [HASHCAT.md](HASHCAT.md): mode 22000 format reference, 11-class mapping, per-class cracker math, known limitations
 - [STATS.md](STATS.md): the stats-banner contract, with every line's field, spec source, reason, and drop behaviour
 - [CHANGELOG.md](CHANGELOG.md): per-release summary of what shipped
 
 ## Credits
 
-WPAWolf is a ground-up rewrite of [ZerBea/hcxtools](https://github.com/ZerBea/hcxtools)' `hcxpcapngtool`. The reference C implementation and its two custom variants informed every design decision in this project. The mode 22000 output is checked against upstream [hashcat](https://github.com/hashcat/hashcat).
+WPAWolf is a ground-up rewrite of [ZerBea/hcxtools](https://github.com/ZerBea/hcxtools)' `hcxpcapngtool`. The reference C implementation  informed many design decision in this project. The mode 22000 output is checked against upstream [hashcat](https://github.com/hashcat/hashcat).
 
 ## Related tools
 
