@@ -60,6 +60,8 @@ jobs:
     name: cargo deny
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      CARGO_DENY_VERSION: 0.22.3
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -78,13 +80,13 @@ jobs:
           path: |
             ~/.cargo/bin/cargo-deny
             ~/.cargo/advisory-db/
-          key: ubuntu-cargo-deny-v1
+          key: ubuntu-cargo-deny-${{ env.CARGO_DENY_VERSION }}
 
       - name: Install cargo-deny
         run: |
           set -euo pipefail
           if ! command -v cargo-deny > /dev/null 2>&1; then
-            cargo install cargo-deny --locked
+            cargo install cargo-deny --version "${CARGO_DENY_VERSION}" --locked
           fi
 
       - name: cargo deny check
@@ -99,6 +101,8 @@ jobs:
     name: cargo audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CARGO_AUDIT_VERSION: 0.23.0
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -114,13 +118,13 @@ jobs:
           path: |
             ~/.cargo/bin/cargo-audit
             ~/.cargo/advisory-db/
-          key: ubuntu-cargo-audit-v1
+          key: ubuntu-cargo-audit-${{ env.CARGO_AUDIT_VERSION }}
 
       - name: Install cargo-audit
         run: |
           set -euo pipefail
           if ! command -v cargo-audit > /dev/null 2>&1; then
-            cargo install cargo-audit --locked
+            cargo install cargo-audit --version "${CARGO_AUDIT_VERSION}" --locked
           fi
 
       - name: cargo audit
