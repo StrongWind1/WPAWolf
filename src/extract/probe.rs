@@ -351,6 +351,6 @@ mod tests {
     #[test]
     fn t13_10r_osen_ie_wrong_oui_no_extraction() {
         let osen_value = vec![0x50, 0x6F, 0x9B, 0x12, 0x01, 0x00];
-        assert!(extract_pmkids_from_osen(&osen_value).is_empty());
+        assert!(extract_pmkids_from_osen(&osen_value).is_empty(), "{:?}", extract_pmkids_from_osen(&osen_value));
     }
 }

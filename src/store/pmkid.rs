@@ -141,7 +141,6 @@ impl PmkidStore {
 
     /// Iterates over all stored PMKID entries across all (AP, STA) pairs.
     /// In disk mode, loads all entries from disk into a temporary Vec.
-    #[must_use]
     #[expect(clippy::iter_without_into_iter, reason = "Box<dyn Iterator> return makes IntoIterator impractical")]
     pub fn iter(&self) -> Box<dyn Iterator<Item = PmkidEntry> + '_> {
         if self.disk_mode {

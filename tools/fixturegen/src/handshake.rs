@@ -129,7 +129,7 @@ impl Handshake {
         // For FT initial association the PMKID inside the M1 KDE is the
         // PMKR1Name (`[IEEE 802.11-2024]` §13.4.5); we use the PMKID directly
         // since wpawolf treats both identically when classifying.
-        let m1_key_data = pmkid.as_ref().map(pmkid_kde).unwrap_or_default();
+        let m1_key_data = pmkid.as_ref().map_or_default(pmkid_kde);
         let m1 = build_frame(inputs, Message::M1, inputs.replay_counter, inputs.a_nonce, m1_key_data, &kck, false)?;
 
         // M2: STA -> AP, SNonce, MIC, RSN IE in Key Data. Same RC as M1. For

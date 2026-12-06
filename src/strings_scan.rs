@@ -81,12 +81,12 @@ mod tests {
 
     #[test]
     fn empty_input() {
-        assert!(extract_ascii_runs(b"", 4).is_empty());
+        assert!(extract_ascii_runs(b"", 4).is_empty(), "{:?}", extract_ascii_runs(b"", 4));
     }
 
     #[test]
     fn single_short_run_dropped() {
-        assert!(extract_ascii_runs(b"abc", 4).is_empty());
+        assert!(extract_ascii_runs(b"abc", 4).is_empty(), "{:?}", extract_ascii_runs(b"abc", 4));
     }
 
     #[test]

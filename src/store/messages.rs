@@ -295,7 +295,6 @@ impl MessageStore {
     /// Returns an iterator over group keys. In disk mode, iterates the disk
     /// index keys (cheap -- no messages loaded). In memory mode, iterates the
     /// in-memory `HashMap` keys.
-    #[must_use]
     pub fn group_keys(&self) -> Box<dyn Iterator<Item = MacPair> + '_> {
         if self.disk_mode { Box::new(self.disk_index.keys().copied()) } else { Box::new(self.groups.keys().copied()) }
     }

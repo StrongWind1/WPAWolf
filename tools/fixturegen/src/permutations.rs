@@ -82,17 +82,17 @@ pub struct Permutation {
 /// N#E# combo identifier: Nonce source message # and EAPOL source message #.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum ComboId {
-    /// ANonce from M1, EAPOL from M2.
+    /// `ANonce` from M1, EAPOL from M2.
     N1E2,
-    /// ANonce from M1, EAPOL from M4.
+    /// `ANonce` from M1, EAPOL from M4.
     N1E4,
-    /// ANonce from M3, EAPOL from M2.
+    /// `ANonce` from M3, EAPOL from M2.
     N3E2,
-    /// SNonce from M2, EAPOL from M3 (APLESS).
+    /// `SNonce` from M2, EAPOL from M3 (APLESS).
     N2E3,
-    /// SNonce from M4, EAPOL from M3 (APLESS).
+    /// `SNonce` from M4, EAPOL from M3 (APLESS).
     N4E3,
-    /// ANonce from M3, EAPOL from M4.
+    /// `ANonce` from M3, EAPOL from M4.
     N3E4,
 }
 
@@ -137,7 +137,7 @@ impl ComboId {
         }
     }
 
-    /// Whether the nonce is the ANonce (true) or SNonce (false).
+    /// Whether the nonce is the `ANonce` (true) or `SNonce` (false).
     const fn nonce_is_anonce(self) -> bool {
         matches!(self, Self::N1E2 | Self::N1E4 | Self::N3E2 | Self::N3E4)
     }
@@ -363,7 +363,7 @@ fn build_eapol_permutation(
     // Add the nonce source and EAPOL source messages in chronological order.
     let nonce_first = matches!(combo, ComboId::N1E2 | ComboId::N1E4);
     if nonce_first {
-        frames.push(nonce_source_frame.clone());
+        frames.push(nonce_source_frame);
         frames.push(eapol_source_frame.clone());
     } else {
         // M2+M3 or M3+M4: lower-numbered message first.
@@ -373,9 +373,9 @@ fn build_eapol_permutation(
                 // M2 is the earlier message.
                 if combo.eapol_msg() == EapolMsg::M2 {
                     frames.push(eapol_source_frame.clone());
-                    frames.push(nonce_source_frame.clone());
+                    frames.push(nonce_source_frame);
                 } else {
-                    frames.push(nonce_source_frame.clone());
+                    frames.push(nonce_source_frame);
                     frames.push(eapol_source_frame.clone());
                 }
             },
@@ -383,9 +383,9 @@ fn build_eapol_permutation(
                 // M3 then M4.
                 if combo.eapol_msg() == EapolMsg::M3 {
                     frames.push(eapol_source_frame.clone());
-                    frames.push(nonce_source_frame.clone());
+                    frames.push(nonce_source_frame);
                 } else {
-                    frames.push(nonce_source_frame.clone());
+                    frames.push(nonce_source_frame);
                     frames.push(eapol_source_frame.clone());
                 }
             },
@@ -569,11 +569,11 @@ const fn compute_eapol_mp_byte(combo: ComboId, nc: bool, endianness: Endianness)
 /// Returns `(reachable, explanation)`.
 ///
 /// Key constraints (from `src/pair/combos.rs::try_pair`):
-/// - M1-anchored (N1E2/N1E4) always get FLAG_NC (nonce from M1).
-/// - APLESS (N2E3/N4E3) never get FLAG_NC.
-/// - ByteSwapped RC detection sets FLAG_NC | FLAG_LE | FLAG_BE all at once;
-///   there is no path in try_pair that sets LE or BE independently.
-/// - dedup_push can add LE or BE individually when session-level endianness
+/// - M1-anchored (N1E2/N1E4) always get `FLAG_NC` (nonce from M1).
+/// - APLESS (N2E3/N4E3) never get `FLAG_NC`.
+/// - `ByteSwapped` RC detection sets `FLAG_NC` | `FLAG_LE` | `FLAG_BE` all at once;
+///   there is no path in `try_pair` that sets LE or BE independently.
+/// - `dedup_push` can add LE or BE individually when session-level endianness
 ///   is detected, but that requires a multi-handshake session context that
 ///   single-pair permutation pcaps cannot construct.
 ///

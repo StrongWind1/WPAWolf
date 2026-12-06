@@ -635,6 +635,6 @@ mod tests {
     fn expand_inputs_warns_and_skips_missing_paths() {
         let missing = std::path::PathBuf::from("/nonexistent/wpawolf/should-not-exist");
         let out = expand_inputs(&[missing]).unwrap();
-        assert!(out.is_empty());
+        assert!(out.is_empty(), "{out:?}");
     }
 }

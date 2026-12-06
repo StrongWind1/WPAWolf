@@ -174,7 +174,7 @@ mod tests {
         let mut out = Vec::new();
         let count = write_device_info(&store, &mut out).unwrap();
         assert_eq!(count, 0);
-        assert!(out.is_empty());
+        assert!(out.is_empty(), "{out:?}");
     }
 
     #[test]

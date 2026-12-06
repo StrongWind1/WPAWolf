@@ -1821,7 +1821,7 @@ mod tests {
         assert_eq!(s.ff_pmkid_rejected, 0);
         assert_eq!(s.repeat_pmkid_rejected, 0);
         assert_eq!(s.essid_control_bytes_warned, 0);
-        assert!(s.last_file.is_empty());
+        assert!(s.last_file.is_empty(), "{:?}", s.last_file);
         assert_eq!(s.input_file_count, 0);
         assert!(s.file_formats_seen.is_empty());
         assert!(s.endians_seen.is_empty());
@@ -1904,7 +1904,7 @@ mod tests {
     fn check_pmkid_invalid_period_2_routes_to_repeat() {
         // 5555AAAA-style 2-byte period.
         let mut pmkid = [0u8; 16];
-        for chunk in pmkid.chunks_exact_mut(2) {
+        for chunk in pmkid.as_chunks_mut::<2>().0 {
             chunk[0] = 0x55;
             chunk[1] = 0xAA;
         }

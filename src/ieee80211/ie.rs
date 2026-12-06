@@ -1116,7 +1116,7 @@ mod tests {
         let body = wps_attr(WPS_ATTR_MANUFACTURER, mfr);
         let info = parse_wps_body(&body);
         assert_eq!(info.manufacturer, mfr.as_ref());
-        assert!(info.model_name.is_empty());
+        assert!(info.model_name.is_empty(), "{:?}", info.model_name);
         assert!(info.uuid_e.is_none());
     }
 
@@ -1256,7 +1256,7 @@ mod tests {
         let body = wps_attr(WPS_ATTR_NETWORK_KEY, psk);
         let info = parse_wps_body(&body);
         assert!(info.wordlist_values.iter().any(|v| v.as_slice() == psk), "network key in wordlist_values");
-        assert!(info.manufacturer.is_empty());
+        assert!(info.manufacturer.is_empty(), "{:?}", info.manufacturer);
     }
 
     #[test]
@@ -1323,7 +1323,7 @@ mod tests {
 
     #[test]
     fn ssid_list_empty() {
-        assert!(extract_ssid_list(&[]).is_empty());
+        assert!(extract_ssid_list(&[]).is_empty(), "{:?}", extract_ssid_list(&[]));
     }
 
     #[test]
@@ -1351,14 +1351,14 @@ mod tests {
     fn ssid_list_skips_empty_ssid() {
         // Empty SSID (len=0) is skipped per wildcard SSID semantics.
         let data = [0u8, 0]; // tag=0, len=0
-        assert!(extract_ssid_list(&data).is_empty());
+        assert!(extract_ssid_list(&data).is_empty(), "{:?}", extract_ssid_list(&data));
     }
 
     #[test]
     fn ssid_list_truncated() {
         // Embedded SSID claims 10 bytes but only 2 present -- stops cleanly.
         let data = [0u8, 10, b'x', b'y'];
-        assert!(extract_ssid_list(&data).is_empty());
+        assert!(extract_ssid_list(&data).is_empty(), "{:?}", extract_ssid_list(&data));
     }
 
     // --- extract_country_code tests ---
@@ -1849,7 +1849,7 @@ mod tests {
         body.push(81);
         body.push(6);
         body.extend_from_slice(&[0xAA, 0xBB]);
-        assert!(extract_rnr_bssids(&body).is_empty());
+        assert!(extract_rnr_bssids(&body).is_empty(), "{:?}", extract_rnr_bssids(&body));
     }
 
     // --- P2P Device Name ---

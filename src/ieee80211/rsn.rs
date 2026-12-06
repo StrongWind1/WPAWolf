@@ -247,7 +247,7 @@ pub fn extract_pmkids_from_osen(value: &[u8]) -> Vec<[u8; 16]> {
         return vec![];
     }
     // Re-use RSN IE parser on the body after OUI + type (4 bytes skipped).
-    parse_rsn_ie(value.get(4..).unwrap_or(&[])).map(|rsn| rsn.pmkids).unwrap_or_default()
+    parse_rsn_ie(value.get(4..).unwrap_or(&[])).map_or_default(|rsn| rsn.pmkids)
 }
 
 // --- RSN Extension IE (RSNXE, tag 244) ---
@@ -608,8 +608,8 @@ mod tests {
         // Version only (2 bytes) -- group cipher absent -> return empty RsnInfo.
         let ie = [0x01u8, 0x00];
         let info = parse_rsn_ie(&ie).unwrap();
-        assert!(info.akm_types.is_empty());
-        assert!(info.pmkids.is_empty());
+        assert!(info.akm_types.is_empty(), "{:?}", info.akm_types);
+        assert!(info.pmkids.is_empty(), "{:?}", info.pmkids);
     }
 
     #[test]
@@ -710,7 +710,7 @@ mod tests {
         // SAE (type 8) is out of v1 scope -- must be skipped, not stored.
         let ie = rsn_ie_with_akms(&[8]);
         let info = parse_rsn_ie(&ie).unwrap();
-        assert!(info.akm_types.is_empty());
+        assert!(info.akm_types.is_empty(), "{:?}", info.akm_types);
     }
 
     #[test]
@@ -732,7 +732,7 @@ mod tests {
     fn extract_pmkids_no_rsn_ie() {
         // No RSN IE in tagged params -> empty vec.
         let tagged = [0u8, 2, 0xAA, 0xBB];
-        assert!(extract_pmkids(&tagged).is_empty());
+        assert!(extract_pmkids(&tagged).is_empty(), "{:?}", extract_pmkids(&tagged));
     }
 
     #[test]
@@ -811,7 +811,7 @@ mod tests {
         let mut value = make_osen_ie_value(&[pmkid]);
         value[2] = 0x9B; // corrupt last OUI byte
         let pmkids = extract_pmkids_from_osen(&value);
-        assert!(pmkids.is_empty());
+        assert!(pmkids.is_empty(), "{pmkids:?}");
     }
 
     #[test]
@@ -821,13 +821,13 @@ mod tests {
         let mut value = make_osen_ie_value(&[pmkid]);
         value[3] = 0x11; // wrong type
         let pmkids = extract_pmkids_from_osen(&value);
-        assert!(pmkids.is_empty());
+        assert!(pmkids.is_empty(), "{pmkids:?}");
     }
 
     #[test]
     fn extract_pmkids_from_osen_too_short() {
         // Value shorter than 4 bytes -> empty vec, no panic.
-        assert!(extract_pmkids_from_osen(&[0x50, 0x6F]).is_empty());
+        assert!(extract_pmkids_from_osen(&[0x50, 0x6F]).is_empty(), "{:?}", extract_pmkids_from_osen(&[0x50, 0x6F]));
     }
 
     #[test]
@@ -836,7 +836,7 @@ mod tests {
         let mut value = vec![0x50, 0x6F, 0x9A, 0x12];
         value.extend_from_slice(&rsn_ie_with_akms(&[2])); // no PMKIDs appended
         let pmkids = extract_pmkids_from_osen(&value);
-        assert!(pmkids.is_empty());
+        assert!(pmkids.is_empty(), "{pmkids:?}");
     }
 
     // --- detect_assoc_akm_flags tests ---

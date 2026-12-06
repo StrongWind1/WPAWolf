@@ -155,7 +155,7 @@ impl EssidMap {
     /// inflation filter; this raw accessor is kept for diagnostic / tooling use.
     #[must_use]
     pub fn all_for_ap(&self, ap: &MacAddr) -> &[EssidEntry] {
-        self.map.get(ap).map(Vec::as_slice).unwrap_or_default()
+        self.map.get(ap).map_or_default(Vec::as_slice)
     }
 
     /// Returns the SSID byte strings to emit for `ap`, with the multi-ESSID
@@ -425,7 +425,7 @@ mod tests {
     #[test]
     fn ssids_for_emit_empty_when_unknown_ap() {
         let m = EssidMap::new();
-        assert!(m.ssids_for_emit(&mac(0xCC), 3, 10).is_empty());
+        assert!(m.ssids_for_emit(&mac(0xCC), 3, 10).is_empty(), "{:?}", m.ssids_for_emit(&mac(0xCC), 3, 10));
     }
 
     #[test]
@@ -629,7 +629,7 @@ mod tests {
     #[test]
     fn all_for_ap_empty_when_missing() {
         let m = EssidMap::new();
-        assert!(m.all_for_ap(&mac(0xBB)).is_empty());
+        assert!(m.all_for_ap(&mac(0xBB)).is_empty(), "{:?}", m.all_for_ap(&mac(0xBB)));
     }
 
     #[test]

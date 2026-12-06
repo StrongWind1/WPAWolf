@@ -173,11 +173,11 @@ fn write_permutation_manifest(out: &Path, perms: &[wpawolf_fixturegen::permutati
         writeln!(text, "mp_byte = \"0x{:02x}\"", p.mp_byte).map_err(io_other)?;
         writeln!(text, "reachable = {}", p.reachable).map_err(io_other)?;
         writeln!(text, "reference_hash = \"{}\"", escape_toml(&p.reference_hash)).map_err(io_other)?;
-        if !p.cli_flags.is_empty() {
+        if p.cli_flags.is_empty() {
+            text.push_str("cli_flags = []\n");
+        } else {
             let flags: Vec<String> = p.cli_flags.iter().map(|f| format!("\"{f}\"")).collect();
             writeln!(text, "cli_flags = [{}]", flags.join(", ")).map_err(io_other)?;
-        } else {
-            text.push_str("cli_flags = []\n");
         }
         if !p.note.is_empty() {
             writeln!(text, "note = \"{}\"", escape_toml(&p.note)).map_err(io_other)?;

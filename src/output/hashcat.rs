@@ -349,7 +349,9 @@ mod tests {
     // --- MIC-zeroing (via encode_hex_mic_zeroed) ---
 
     fn hex_decode(hex: &[u8]) -> Vec<u8> {
-        hex.chunks_exact(2)
+        hex.as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| {
                 let hi = match pair[0] {
                     b'0'..=b'9' => pair[0] - b'0',

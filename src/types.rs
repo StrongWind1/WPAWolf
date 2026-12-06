@@ -979,14 +979,14 @@ pub fn garbage_pattern_kind(bytes: &[u8]) -> Option<&'static str> {
     if bytes.len() >= 4
         && bytes.len().is_multiple_of(2)
         && let Some(p2) = bytes.get(..2)
-        && bytes.chunks_exact(2).all(|c| c == p2)
+        && bytes.as_chunks::<2>().0.iter().all(|c| c == p2)
     {
         return Some("repeat_2");
     }
     if bytes.len() >= 8
         && bytes.len().is_multiple_of(4)
         && let Some(p4) = bytes.get(..4)
-        && bytes.chunks_exact(4).all(|c| c == p4)
+        && bytes.as_chunks::<4>().0.iter().all(|c| c == p4)
     {
         return Some("repeat_4");
     }
@@ -1157,7 +1157,7 @@ mod tests {
     fn encode_hex_empty() {
         let mut out = Vec::new();
         encode_hex(&[], &mut out);
-        assert!(out.is_empty());
+        assert!(out.is_empty(), "{out:?}");
     }
 
     #[test]
@@ -1353,12 +1353,16 @@ mod tests {
 
     #[test]
     fn split_on_control_bytes_all_controls_returns_empty() {
-        assert!(split_on_control_bytes(b"\x00\x01\x02\x03").is_empty());
+        assert!(
+            split_on_control_bytes(b"\x00\x01\x02\x03").is_empty(),
+            "{:?}",
+            split_on_control_bytes(b"\x00\x01\x02\x03")
+        );
     }
 
     #[test]
     fn split_on_control_bytes_empty_input() {
-        assert!(split_on_control_bytes(b"").is_empty());
+        assert!(split_on_control_bytes(b"").is_empty(), "{:?}", split_on_control_bytes(b""));
     }
 
     #[test]
@@ -1602,7 +1606,7 @@ mod tests {
     fn garbage_pattern_repeat_2_alternating_bytes() {
         // 5555AAAA-style alternation across 32 bytes (16 cycles of 0x55, 0xAA).
         let mut nonce = [0u8; 32];
-        for chunk in nonce.chunks_exact_mut(2) {
+        for chunk in nonce.as_chunks_mut::<2>().0 {
             chunk[0] = 0x55;
             chunk[1] = 0xAA;
         }
@@ -1613,7 +1617,7 @@ mod tests {
     fn garbage_pattern_repeat_4_period() {
         // 4-byte period 01020304 repeated 8 times.
         let mut nonce = [0u8; 32];
-        for chunk in nonce.chunks_exact_mut(4) {
+        for chunk in nonce.as_chunks_mut::<4>().0 {
             chunk[0] = 0x01;
             chunk[1] = 0x02;
             chunk[2] = 0x03;

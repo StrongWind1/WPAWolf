@@ -331,7 +331,7 @@ fn types_section() -> Result<Vec<Fixture>> {
             rsn_ie(c.akm_byte, None)
         };
         let assoc = assoc_request(ap, sta, ssid.as_bytes(), &assoc_rsn, &assoc_extra);
-        let packets = wrap_with_radiotap(&[bcn, assoc, h.m1.clone(), h.m2.clone(), h.m3.clone(), h.m4.clone()]);
+        let packets = wrap_with_radiotap(&[bcn, assoc, h.m1.clone(), h.m2.clone(), h.m3.clone(), h.m4]);
         fixtures.push(Fixture {
             path: PathBuf::from(format!("11_types/{}.pcap", c.name)),
             container: Container::Pcap(PcapMagic::LeMicro),
@@ -1240,7 +1240,7 @@ fn edge_section() -> Result<Vec<Fixture>> {
         // first so its TLV iteration still finds it; the trailing padding is
         // wrapped as a vendor KDE (`tag 0xDD`, opaque bytes) so the parser
         // skips over it cleanly.
-        let pmkid_kde = h.pmkid.as_ref().map(crate::frame::kde::pmkid).unwrap_or_default();
+        let pmkid_kde = h.pmkid.as_ref().map_or_default(crate::frame::kde::pmkid);
         let mut padded_kd = pmkid_kde;
         let padding = vec![0xCDu8; 320];
         padded_kd.push(0xDD); // Vendor KDE tag.
@@ -1733,9 +1733,9 @@ fn endianness_variants_section() -> Result<Vec<Fixture>> {
                 &h.kck,
                 true,
             )?;
-            (h.m1.clone(), m2)
+            (h.m1, m2)
         } else {
-            let m1_kd = h.pmkid.as_ref().map(pmkid_kde).unwrap_or_default();
+            let m1_kd = h.pmkid.as_ref().map_or_default(pmkid_kde);
             let m1 = build_frame(
                 &inputs,
                 EapolMsg::M1,
@@ -1745,7 +1745,7 @@ fn endianness_variants_section() -> Result<Vec<Fixture>> {
                 &h.kck,
                 false,
             )?;
-            (m1, h.m2.clone())
+            (m1, h.m2)
         };
         out.push(Fixture {
             path: PathBuf::from(format!("edge/{stem}.pcap")),

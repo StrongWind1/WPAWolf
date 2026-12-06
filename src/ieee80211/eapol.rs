@@ -914,7 +914,7 @@ mod tests {
     fn parse_m1_period_2_nonce_rejected() {
         // 5555AAAA... 2-byte period is `repeat_2` garbage.
         let mut nonce = [0u8; 32];
-        for chunk in nonce.chunks_exact_mut(2) {
+        for chunk in nonce.as_chunks_mut::<2>().0 {
             chunk[0] = 0x55;
             chunk[1] = 0xAA;
         }
@@ -926,7 +926,7 @@ mod tests {
     fn parse_m1_period_4_nonce_rejected() {
         // 01020304... 4-byte period is `repeat_4` garbage.
         let mut nonce = [0u8; 32];
-        for chunk in nonce.chunks_exact_mut(4) {
+        for chunk in nonce.as_chunks_mut::<4>().0 {
             chunk[0] = 0x01;
             chunk[1] = 0x02;
             chunk[2] = 0x03;

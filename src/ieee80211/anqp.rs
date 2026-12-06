@@ -498,7 +498,7 @@ mod tests {
         let tlv = anqp_tlv(INFO_ID_VENDOR_SPECIFIC, &body);
         let (frags, counts) = parse_query_response(&tlv);
         assert_eq!(counts.hs_operator_friendly_name, 0);
-        assert!(frags.wordlist_entries.is_empty());
+        assert!(frags.wordlist_entries.is_empty(), "{:?}", frags.wordlist_entries);
     }
 
     #[test]
@@ -520,7 +520,7 @@ mod tests {
         let tlv = anqp_tlv(261, &[0xAA, 0xBB, 0xCC]);
         let (frags, counts) = parse_query_response(&tlv);
         assert_eq!(counts.unknown_info_id, 1);
-        assert!(frags.wordlist_entries.is_empty());
+        assert!(frags.wordlist_entries.is_empty(), "{:?}", frags.wordlist_entries);
     }
 
     #[test]
@@ -551,7 +551,7 @@ mod tests {
         buf.extend_from_slice(&[0xAA, 0xBB, 0xCC]);
         let (frags, counts) = parse_query_response(&buf);
         assert_eq!(counts.venue_name, 0);
-        assert!(frags.wordlist_entries.is_empty());
+        assert!(frags.wordlist_entries.is_empty(), "{:?}", frags.wordlist_entries);
     }
 
     #[test]
@@ -561,7 +561,7 @@ mod tests {
         let tlv = anqp_tlv(INFO_ID_DOMAIN_NAME_LIST, &body);
         let (frags, counts) = parse_query_response(&tlv);
         assert_eq!(counts.domain_name, 0);
-        assert!(frags.wordlist_entries.is_empty());
+        assert!(frags.wordlist_entries.is_empty(), "{:?}", frags.wordlist_entries);
     }
 
     #[test]
